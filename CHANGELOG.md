@@ -15,13 +15,22 @@ When deployed into an Odoo instance, the universal semantic version maps to the 
 
 | Odoo Target Version | Module Version Code | Market Tier | Compatibility Status |
 | :--- | :--- | :--- | :---: |
-| **Odoo 20.0** (Community & Enterprise) | `20.0.2.0.9` | Current Released Generation | **🟢 Locked & Certified** |
-| **Odoo 19.0** (Community & Enterprise) | `19.0.2.0.9` | Primary Enterprise Adoption (Algeria) | **🟢 Locked & Certified** |
-| **Odoo 18.0** (Community & Enterprise) | `18.0.2.0.9` | Active Production Standard | **🟢 Locked & Certified** |
-| **Odoo 17.0** (Community & Enterprise) | `17.0.2.0.9` | Primary Enterprise Adoption (Algeria) | **🟢 Locked & Certified** |
-| **Odoo 16.0** (Community & Enterprise) | `16.0.2.0.9` | Legacy LTS / SME Installed Base | **🟢 Locked & Certified** |
-| **Odoo 15.0** (Community & Enterprise) | `15.0.2.0.9` | Extended Legacy Enterprise Support | **🟢 Locked & Certified** |
-| **Odoo 14.0** (Community & Enterprise) | `14.0.2.0.9` | Mature LTS Legacy Deployment | **🟢 Locked & Certified** |
+| **Odoo 20.0** (Community & Enterprise) | `20.0.2.0.10` | Current Released Generation | **🟢 Locked & Certified** |
+| **Odoo 19.0** (Community & Enterprise) | `19.0.2.0.10` | Primary Enterprise Adoption (Algeria) | **🟢 Locked & Certified** |
+| **Odoo 18.0** (Community & Enterprise) | `18.0.2.0.10` | Active Production Standard | **🟢 Locked & Certified** |
+| **Odoo 17.0** (Community & Enterprise) | `17.0.2.0.10` | Primary Enterprise Adoption (Algeria) | **🟢 Locked & Certified** |
+| **Odoo 16.0** (Community & Enterprise) | `16.0.2.0.10` | Legacy LTS / SME Installed Base | **🟢 Locked & Certified** |
+| **Odoo 15.0** (Community & Enterprise) | `15.0.2.0.10` | Extended Legacy Enterprise Support | **🟢 Locked & Certified** |
+| **Odoo 14.0** (Community & Enterprise) | `14.0.2.0.10` | Mature LTS Legacy Deployment | **🟢 Locked & Certified** |
+
+---
+
+## [2.0.10] - 2026-12-08
+
+### Fixed
+* **Self-Healing `kyb_last_telemetry_sync` Schema Migration on Upgraded Databases (Odoo 15.0–20.0):**
+  * Added an idempotent `_auto_init()` guard on `res.config.settings` and an upgrade hook in `migrations/0.0.0/pre-migrate.py` that automatically converts legacy `res_config_settings.kyb_last_telemetry_sync` PostgreSQL columns from `timestamp without time zone` to `character varying` and aligns `ir_model_fields.ttype` to `'char'`.
+  * Eliminates `psycopg2.errors.DatatypeMismatch` RPC server errors when saving **KYB Compliance** settings (such as rotating or renewing an API key) on databases upgraded from earlier connector versions.
 
 ---
 

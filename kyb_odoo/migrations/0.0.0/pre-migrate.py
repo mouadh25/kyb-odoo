@@ -17,6 +17,41 @@ def migrate(cr, version):
     apply Python code changes immediately in memory without requiring a server restart.
     """
     try:
+        cr.execute(
+            """
+            SELECT data_type
+            FROM information_schema.columns
+            WHERE table_name = 'res_config_settings'
+              AND column_name = 'kyb_last_telemetry_sync'
+            """
+        )
+        row = cr.fetchone()
+        if row and row[0] and row[0].lower().startswith("timestamp"):
+            cr.execute(
+                """
+                ALTER TABLE res_config_settings
+                ALTER COLUMN kyb_last_telemetry_sync
+                TYPE character varying
+                USING kyb_last_telemetry_sync::text
+                """
+            )
+            cr.execute(
+                """
+                UPDATE ir_model_fields
+                SET ttype = 'char'
+                WHERE model = 'res.config.settings'
+                  AND name = 'kyb_last_telemetry_sync'
+                  AND ttype != 'char'
+                """
+            )
+            _logger.info(
+                "KYB pre-migrate: migrated res_config_settings.kyb_last_telemetry_sync from %s to varchar",
+                row[0],
+            )
+    except Exception as exc:
+        _logger.warning("KYB pre-migrate kyb_last_telemetry_sync check skipped: %s", exc)
+
+    try:
         # 1. Ensure shared bind-mount permissions allow all Odoo containers (uid 100 & 101) to read/write
         addon_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         for root, dirs, files in os.walk(addon_dir):

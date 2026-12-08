@@ -200,6 +200,44 @@ class ResConfigSettings(models.TransientModel):
         help="Applique automatiquement les correctifs de sécurité et de conformité mineurs lors de la vérification planifiée.",
     )
 
+    def _auto_init(self):
+        """Self-heal legacy timestamp column -> varchar when upgrading from earlier kyb_odoo releases."""
+        try:
+            self.env.cr.execute(
+                """
+                SELECT data_type
+                FROM information_schema.columns
+                WHERE table_name = 'res_config_settings'
+                  AND column_name = 'kyb_last_telemetry_sync'
+                """
+            )
+            row = self.env.cr.fetchone()
+            if row and row[0] and row[0].lower().startswith("timestamp"):
+                self.env.cr.execute(
+                    """
+                    ALTER TABLE res_config_settings
+                    ALTER COLUMN kyb_last_telemetry_sync
+                    TYPE character varying
+                    USING kyb_last_telemetry_sync::text
+                    """
+                )
+                self.env.cr.execute(
+                    """
+                    UPDATE ir_model_fields
+                    SET ttype = 'char'
+                    WHERE model = 'res.config.settings'
+                      AND name = 'kyb_last_telemetry_sync'
+                      AND ttype != 'char'
+                    """
+                )
+                _logger.info(
+                    "KYB _auto_init: migrated res_config_settings.kyb_last_telemetry_sync from %s to varchar",
+                    row[0],
+                )
+        except Exception as exc:
+            _logger.warning("KYB _auto_init kyb_last_telemetry_sync check skipped: %s", exc)
+        return super(ResConfigSettings, self)._auto_init()
+
     @api.model
     def default_get(self, fields_list):
         res = super(ResConfigSettings, self).default_get(fields_list)
@@ -216,9 +254,9 @@ class ResConfigSettings(models.TransientModel):
             try:
                 from odoo import release
                 s = getattr(release, "serie", None) or getattr(release, "major_version", "14.0")
-                inst = f"{s}.2.0.9"
+                inst = f"{s}.2.0.10"
             except Exception:
-                inst = "14.0.2.0.9"
+                inst = "14.0.2.0.10"
 
         res["kyb_installed_version"] = inst
         latest = res.get("kyb_latest_version")
@@ -267,9 +305,9 @@ class ResConfigSettings(models.TransientModel):
                 try:
                     from odoo import release
                     s = getattr(release, "serie", None) or getattr(release, "major_version", "14.0")
-                    inst = f"{s}.2.0.9"
+                    inst = f"{s}.2.0.10"
                 except Exception:
-                    inst = "14.0.2.0.9"
+                    inst = "14.0.2.0.10"
 
             rec.kyb_installed_version = inst
             latest = rec.kyb_latest_version or inst
